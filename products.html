@@ -19,21 +19,97 @@
     <h1>Товары</h1>
     <p>В корзине: <strong id="cart-count">0</strong></p>
     <ul class="plain" id="product-list">
-      <li><span>Рюкзак</span><span class="price">300 лей</span><button type="button" class="add" id="add-backpack">В корзину</button></li>
-      <li><span>Блокнот</span><span class="price">60 лей</span><button type="button" class="add" id="add-notebook">В корзину</button></li>
-      <li><span>Термос</span><span class="price">180 лей</span><button type="button" class="add" id="add-thermos">В корзину</button></li>
+      <li><span>Рюкзак</span><span class="price">300 лей</span><button type="button" class="add" id="add-backpack" data-id="backpack" data-name="Рюкзак" data-price="300">В корзину</button></li>
+      <li><span>Блокнот</span><span class="price">60 лей</span><button type="button" class="add" id="add-notebook" data-id="notebook" data-name="Блокнот" data-price="60">В корзину</button></li>
+      <li><span>Термос</span><span class="price">180 лей</span><button type="button" class="add" id="add-thermos" data-id="thermos" data-name="Термос" data-price="180">В корзину</button></li>
     </ul>
-    <p style="margin-top:1.5rem"><button type="button" class="secondary" id="clear-cart">Очистить корзину</button></p>
+
+    <section class="cart" id="cart" aria-labelledby="cart-title">
+      <h2 id="cart-title">Корзина</h2>
+      <p class="hint" id="cart-empty">Корзина пуста. Добавьте товар кнопкой «В корзину».</p>
+      <ul class="plain cart-items" id="cart-items" hidden></ul>
+      <p class="cart-total">Итого: <strong id="cart-total">0</strong> лей</p>
+      <p><button type="button" class="secondary" id="clear-cart">Очистить корзину</button></p>
+    </section>
   </main>
   <footer>Тестовый сайт. Данные на страницах вымышленные.</footer>
   <script>
-    var count = 0;
-    var out = document.getElementById("cart-count");
+    // Корзина: id товара -> { name, price, qty }. Порядок — в каком добавляли.
+    var cart = {};
+    var order = [];
+    var countEl = document.getElementById("cart-count");
+    var totalEl = document.getElementById("cart-total");
+    var listEl = document.getElementById("cart-items");
+    var emptyEl = document.getElementById("cart-empty");
+
+    function render() {
+      var count = 0;
+      var total = 0;
+      listEl.textContent = "";
+      order.forEach(function (id) {
+        var item = cart[id];
+        count += item.qty;
+        total += item.qty * item.price;
+
+        var li = document.createElement("li");
+        li.id = "cart-item-" + id;
+
+        var name = document.createElement("span");
+        name.className = "cart-name";
+        name.textContent = item.name;
+
+        var qty = document.createElement("span");
+        qty.className = "price cart-qty";
+        qty.textContent = item.qty + " × " + item.price + " лей";
+
+        var sum = document.createElement("strong");
+        sum.className = "cart-sum";
+        sum.textContent = item.qty * item.price + " лей";
+
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "secondary remove";
+        remove.id = "remove-" + id;
+        remove.setAttribute("aria-label", "Убрать одну единицу: " + item.name);
+        remove.textContent = "−";
+        remove.addEventListener("click", function () { removeOne(id); });
+
+        li.append(name, qty, sum, remove);
+        listEl.appendChild(li);
+      });
+      countEl.textContent = count;
+      totalEl.textContent = total;
+      listEl.hidden = order.length === 0;
+      emptyEl.hidden = order.length !== 0;
+    }
+
+    function add(id, name, price) {
+      if (!cart[id]) {
+        cart[id] = { name: name, price: price, qty: 0 };
+        order.push(id);
+      }
+      cart[id].qty += 1;
+      render();
+    }
+
+    function removeOne(id) {
+      cart[id].qty -= 1;
+      if (cart[id].qty === 0) {
+        delete cart[id];
+        order = order.filter(function (x) { return x !== id; });
+      }
+      render();
+    }
+
     document.querySelectorAll(".add").forEach(function (b) {
-      b.addEventListener("click", function () { count += 1; out.textContent = count; });
+      b.addEventListener("click", function () {
+        add(b.dataset.id, b.dataset.name, Number(b.dataset.price));
+      });
     });
     document.getElementById("clear-cart").addEventListener("click", function () {
-      count = 0; out.textContent = count;
+      cart = {};
+      order = [];
+      render();
     });
   </script>
 </body>

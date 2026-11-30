@@ -7,7 +7,7 @@
 | Файл | Что на странице |
 |---|---|
 | `index.html` | Главная со ссылками |
-| `products.html` | Три товара, кнопки «В корзину» и счётчик (`#cart-count`) |
+| `products.html` | Три товара, кнопки «В корзину» и счётчик (`#cart-count`); корзина со списком товаров (`#cart-items`, строки `#cart-item-<id>`), кнопками «−» (`#remove-<id>`), суммой (`#cart-total`) и кнопкой `#clear-cart` |
 | `login.html` | Форма входа (`#user-name`, `#password`, `#login-button`) и сообщение (`#message`) |
 | `notes.php` | Заметки: форма (`#note-author`, `#note-text`, `#add-note`) и список (`#notes-list`), хранятся в базе SQLite |
 

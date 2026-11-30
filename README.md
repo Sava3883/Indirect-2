@@ -24,12 +24,20 @@
 **Локально** (нужен установленный PHP 8 с расширением `pdo_sqlite`):
 
 ```
-php -S localhost:8080
+php -S localhost:8080 router.php
 ```
 
-и адрес `http://localhost:8080/notes.php`.
+и адрес `http://localhost:8080/notes.php`. Файл `router.php` закрывает доступ к папке `data` (встроенный сервер PHP не читает `.htaccess`).
 
-**В GitHub Codespaces** (ничего не нужно устанавливать): Code → Codespaces → Create codespace. Сервер запустится сам (файл `.devcontainer/devcontainer.json`), страница откроется на порту 8080 во вкладке Ports.
+**В GitHub Codespaces** (ничего не нужно устанавливать): Code → Codespaces → Create codespace. Сервер запускается сам скриптом `.devcontainer/start-server.sh`; сайт открывается на порту 8080 во вкладке Ports (значок глобуса «Open in Browser»).
+
+Если codespace был создан раньше, после обновления репозитория выполните `git pull`, а затем F1 → **Codespaces: Rebuild Container**. Если страница всё равно не открывается, запустите сервер вручную в терминале codespace:
+
+```
+bash .devcontainer/start-server.sh
+```
+
+Лог сервера: `cat /tmp/php-server.log`.
 
 ## Публикация статической части
 
